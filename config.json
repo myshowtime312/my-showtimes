@@ -1,0 +1,22 @@
+{
+  "places": [
+    {
+      "id": "bay",
+      "label": "Bay Area",
+      "tz": "America/Los_Angeles",
+      "boards": ["sf", "eastbay", "marin", "southbay", "peninsula", "contracosta"]
+    },
+    {
+      "id": "la",
+      "label": "Los Angeles",
+      "tz": "America/Los_Angeles",
+      "zip": "90028"
+    },
+    {
+      "id": "nyc",
+      "label": "New York City",
+      "tz": "America/New_York",
+      "zip": "10001"
+    }
+  ]
+}
