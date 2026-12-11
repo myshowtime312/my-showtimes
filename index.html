@@ -28,11 +28,26 @@ button{font:inherit;color:inherit}
 .gear{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .gear svg{width:22px;height:22px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.top.main{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"eb tr" "h1 h1";align-items:center;row-gap:2px}
+.top.main .eyebrow{grid-area:eb;font:italic 500 clamp(22px,5vw,34px)/1 var(--serif);color:var(--gold)}
+.top.main h1{grid-area:h1}
+.top.main .topr{grid-area:tr}
+.topr{display:flex;align-items:center;gap:10px;flex:none}
+@media(max-width:360px){h1{font-size:46px}.top.main .eyebrow{font-size:18px}.seg button{padding:8px 7px;font-size:10px;letter-spacing:.04em}.topr{gap:6px}}
+.seg{display:inline-flex;border:1px solid var(--line);transition:opacity .15s}
+.seg button{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:10px 12px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:0}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.seg.off{opacity:.3;pointer-events:none}
+.seg:empty{display:none}
+@media(max-width:420px){.topr{gap:8px}.seg button{padding:9px 9px;font-size:10.5px}.gear{width:40px;height:40px}}
 .chip{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 13px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;border-radius:0}
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .btn{font:600 14px var(--body);padding:9px 15px;border:1px solid var(--fg);background:transparent;cursor:pointer;border-radius:0}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#1A1405}
 .btn:disabled{opacity:.5;cursor:default}
+.sub{display:flex;flex-direction:column;gap:2px}
+.subd{margin:0;color:var(--muted);font-size:13px}
+.statusbar{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px}
 .status{font:12px var(--mono);color:var(--muted);min-height:18px}
 .status.ok{color:var(--ok)}.status.err{color:var(--err)}
 .count{font:400 30px var(--display);letter-spacing:.05em;margin:0;color:var(--gold)}
@@ -45,7 +60,7 @@ button{font:inherit;color:inherit}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
 .tag{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(243,238,228,.55);padding:1px 6px}
 .tag.maybe{border-color:var(--gold);color:var(--gold)}
-.title{font:400 clamp(36px,7vw,48px)/.88 var(--display);letter-spacing:.015em;text-transform:uppercase;margin:0;text-wrap:balance}
+.title{font:400 clamp(36px,7vw,48px)/.88 var(--display);letter-spacing:.015em;text-transform:uppercase;margin:0;text-wrap:balance;overflow-wrap:anywhere}
 .by{font:italic 500 14px var(--serif);color:rgba(243,238,228,.85);margin:2px 0 0}
 .meta{font:11px var(--mono);letter-spacing:.08em;color:var(--muted)}
 .stubs{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
@@ -73,17 +88,18 @@ footer a{color:var(--muted)}
 <div class="wrap">
 
 <div id="viewMain" class="wrap" style="gap:18px">
- <div class="top">
-  <h1><em>Now showing</em>My Showtimes</h1>
-  <button id="toSettings" class="gear" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+ <div class="top main">
+  <div class="eyebrow">Now showing</div>
+  <h1>My Showtimes</h1>
+  <div class="topr"><div class="seg" id="place" role="group" aria-label="Home or away"></div>
+  <button id="toSettings" class="gear" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
  </div>
  <div class="chips" id="tabs" role="group" aria-label="List">
   <button class="chip" type="button" data-tab="watch" aria-pressed="true">Watchlist</button>
   <button class="chip" type="button" data-tab="likes" aria-pressed="false">Likes</button>
   <button class="chip" type="button" data-tab="stream" aria-pressed="false">Streaming</button>
  </div>
- <div class="chips" id="place" role="group" aria-label="Place"></div>
- <div id="status" class="status" role="status" aria-live="polite"></div>
+ <div class="sub"><h2 id="paneTitle" class="sec"></h2><p id="paneDesc" class="subd"></p></div>
 
  <div id="paneShows" class="wrap" style="gap:14px">
   <div class="chips" id="dayChips" role="group" aria-label="Day"></div>
@@ -94,10 +110,11 @@ footer a{color:var(--muted)}
 
  <div id="paneStream" class="wrap" style="gap:14px" hidden>
   <div class="chips" id="svcChips" role="group" aria-label="Service"></div>
-  <div class="row"><button id="scan" class="btn primary" type="button">Scan streaming</button><span id="tmStatus" class="status" role="status" aria-live="polite"></span></div>
+  <div class="row"><button id="scan" class="btn primary" type="button">Scan streaming</button></div>
   <p id="scount" class="count"></p>
   <div id="sresults" class="grid"></div>
  </div>
+ <div class="statusbar"><div id="status" class="status" role="status" aria-live="polite"></div><div id="tmStatus" class="status" role="status" aria-live="polite"></div></div>
 </div>
 
 <div id="viewSettings" class="wrap" style="gap:18px" hidden>
@@ -139,7 +156,7 @@ footer a{color:var(--muted)}
  <div id="setTmdb" class="wrap" style="gap:14px" hidden>
   <div class="panel">
    <h3>TMDB key</h3>
-   <p>Used for posters and for checking HBO Max, Criterion Channel and Kanopy. Saved on this device only.</p>
+   <p>Used for posters and for checking HBO Max, Criterion Channel, Kanopy, Netflix, Hulu, MUBI, Tubi and YouTube. Only subscription or free-with-ads options count, never rentals. Saved on this device only.</p>
    <input id="tmKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your TMDB API key" aria-label="TMDB API key">
    <div class="row"><button id="tmSave" class="btn primary" type="button">Save and test</button><button id="tmClear" class="btn" type="button">Clear saved posters and streaming results</button></div>
    <div id="tmKeyStatus" class="status"></div>
@@ -292,7 +309,8 @@ function fm(tz){ return FMT[tz]||(FMT[tz]={day:new Intl.DateTimeFormat('en-CA',{
 
 /* ---------- state ---------- */
 const S={wl:[],likes:[],data:null,tab:'watch',day:'all',venues:new Set(),showV:false,home:null,away:null,mode:'home',tm:{},stream:{},svc:'all'};
-const SERVICES=[{id:'max',label:'HBO Max',re:/^(hbo\s*)?max$/i},{id:'criterion',label:'Criterion Channel',re:/criterion/i},{id:'kanopy',label:'Kanopy',re:/kanopy/i}];
+const SERVICES=[{id:'max',label:'HBO Max',re:/^(hbo\s*)?max$/i},{id:'criterion',label:'Criterion Channel',re:/criterion/i},{id:'kanopy',label:'Kanopy',re:/kanopy/i},{id:'netflix',label:'Netflix',re:/^netflix/i},{id:'hulu',label:'Hulu',re:/^hulu/i},{id:'mubi',label:'MUBI',re:/^mubi/i},{id:'tubi',label:'Tubi',re:/^tubi/i},{id:'youtube',label:'YouTube (free)',re:/^youtube/i}];
+const SVC_V=2;
 
 function restore(){
   const wl=jget('ms.wl',null); S.wl=(wl&&wl.length?wl:WL_SNAPSHOT).map(([name,year])=>({name,year}));
@@ -431,15 +449,15 @@ function servicesFrom(us){ const names=[]; ['flatrate','free','ads'].forEach(k=>
 let scanning=false;
 async function lookup(key,w){
   const c=await tmFind(w.name,w.year); tmDirty=true;
-  if(!c||!c[0]) return [0,[],Date.now()];
+  if(!c||!c[0]) return [0,[],Date.now(),SVC_V];
   const p=await tmdb(key,'/movie/'+c[0]+'/watch/providers');
-  return [c[0],servicesFrom(p.results&&p.results.US),Date.now()];
+  return [c[0],servicesFrom(p.results&&p.results.US),Date.now(),SVC_V];
 }
 async function scanStreaming(){
   if(scanning) return; const key=(store.get('ms.tmkey')||'').trim();
   if(!key){ setStatus($('tmStatus'),'Add your TMDB key in Settings first.','err'); return }
   scanning=true; $('scan').disabled=true; const now=Date.now();
-  const todo=S.wl.filter(w=>{ const c=S.stream[wkey(w)]; return !c||now-c[2]>3*864e5 }); let i=0, done=0, fatal=null;
+  const todo=S.wl.filter(w=>{ const c=S.stream[wkey(w)]; return !c||c[3]!==SVC_V||now-c[2]>3*864e5 }); let i=0, done=0, fatal=null;
   const worker=async()=>{ while(i<todo.length&&!fatal){ const w=todo[i++]; try{ S.stream[wkey(w)]=await lookup(key,w) }catch(e){ if(e.auth){ fatal=e; break } } done++;
     if(done%20===0){ store.set('ms.stream',JSON.stringify(S.stream)); setStatus($('tmStatus'),'Checking… '+done+' of '+todo.length,''); renderStream() } } };
   if(todo.length) setStatus($('tmStatus'),'Checking… 0 of '+todo.length,'');
@@ -468,12 +486,16 @@ function renderStream(){
 function renderPlaces(){
   const box=$('place'); box.replaceChildren(); const places=(S.data&&S.data.places)||[]; if(!places.length) return;
   const by=id=>places.find(p=>p.id===id); const home=by(S.home)||places[0], away=by(S.away);
-  const hb=el('button',{class:'chip',type:'button','aria-pressed':String(S.mode==='home'),text:'Home · '+home.label}); hb.onclick=()=>setMode('home'); box.append(hb);
-  if(away){ const ab=el('button',{class:'chip',type:'button','aria-pressed':String(S.mode==='away'),text:'Away · '+away.label}); ab.onclick=()=>setMode('away'); box.append(ab) }
+  box.classList.toggle('off',S.tab==='stream'); const hb=el('button',{type:'button','aria-pressed':String(S.mode==='home'),title:home.label,text:'Home'}); hb.onclick=()=>setMode('home'); box.append(hb);
+  const ab=el('button',{type:'button','aria-pressed':String(S.mode==='away'&&!!away),title:away?away.label:'Pick an Away city',text:'Away'});
+  ab.onclick=()=>{ if(away) setMode('away'); else { setSection('places'); showView('settings') } }; box.append(ab)
 }
 function setMode(m){ S.mode=m; store.set('ms.mode',m); S.venues=new Set(); renderAll(); const p=curPlace(); if(p) setStatus($('status'),p.label+' · '+screeningsOf(p).length+' screenings','ok') }
 function renderAll(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===S.tab)));
+  const T={watch:['Watchlist','Films on your watchlist playing in theaters.'],likes:['Likes','Films you have liked that are playing in theaters.'],stream:['Streaming','Watchlist films on HBO Max, Criterion, Kanopy, Netflix, Hulu, MUBI, Tubi and YouTube. Subscription or free with ads only.']}[S.tab]||['',''];
+  $('paneTitle').textContent=T[0]; $('paneDesc').textContent=T[1];
+  $('status').hidden=S.tab==='stream'; $('tmStatus').hidden=S.tab!=='stream';
   $('paneShows').hidden=S.tab==='stream'; $('paneStream').hidden=S.tab!=='stream';
   renderPlaces(); if(S.tab==='stream') renderStream(); else renderShows();
 }
