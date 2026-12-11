@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Showtimes</title>
+<meta name="theme-color" content="#0B0B0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Showtimes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@1,500&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0B0B0D;--card:#141416;--fg:#F3EEE4;--muted:#A79F90;--gold:#E8B84A;--line:#2A2724;--err:#FF7A6B;--ok:#6FD3A8;
+--display:'Bebas Neue','Arial Narrow',Impact,sans-serif;--serif:'Playfair Display',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--body:'Public Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);
+ padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{font:400 clamp(54px,12vw,96px)/.85 var(--display);letter-spacing:.02em;margin:0}
+h1 em{font:italic 500 .42em/1 var(--serif);color:var(--gold);letter-spacing:0;display:block;margin-bottom:6px}
+h2.sec{font:400 28px var(--display);letter-spacing:.05em;margin:0;color:var(--gold)}
+button{font:inherit;color:inherit}
+.gear{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.gear svg{width:22px;height:22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 13px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;border-radius:0}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn{font:600 14px var(--body);padding:9px 15px;border:1px solid var(--fg);background:transparent;cursor:pointer;border-radius:0}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1A1405}
+.btn:disabled{opacity:.5;cursor:default}
+.status{font:12px var(--mono);color:var(--muted);min-height:18px}
+.status.ok{color:var(--ok)}.status.err{color:var(--err)}
+.count{font:400 30px var(--display);letter-spacing:.05em;margin:0;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.poster{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:12px;background:var(--card);border:1px solid var(--line)}
+.art{position:relative;aspect-ratio:2/3;overflow:hidden;isolation:isolate;background:linear-gradient(165deg,var(--c1),var(--c2));display:flex;align-items:flex-end;padding:7px;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.art span{font:11px var(--mono);letter-spacing:.1em;color:rgba(243,238,228,.85);position:relative}
+.info{min-width:0;display:flex;flex-direction:column;gap:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.tag{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(243,238,228,.55);padding:1px 6px}
+.tag.maybe{border-color:var(--gold);color:var(--gold)}
+.title{font:400 clamp(36px,7vw,48px)/.88 var(--display);letter-spacing:.015em;text-transform:uppercase;margin:0;text-wrap:balance}
+.by{font:italic 500 14px var(--serif);color:rgba(243,238,228,.85);margin:2px 0 0}
+.meta{font:11px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.stubs{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.venue{font:600 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.venue small{text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;margin-left:6px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.d{font:11px var(--mono);color:var(--muted);width:78px;flex:none}
+.t{font:500 12px var(--mono);padding:3px 8px;background:#0B0B0D;border:1px dashed rgba(243,238,228,.5);color:var(--fg);text-decoration:none}
+a.t:hover{border-color:var(--gold)}
+.t.weak{border-style:dotted;color:var(--muted)}
+.svc{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--gold);color:var(--gold)}
+.empty{color:var(--muted);border-top:1px solid var(--line);padding:20px 0}
+.panel{background:var(--card);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;max-width:640px}
+.panel p{margin:0;color:var(--muted);font-size:14px}
+.panel h3{font:400 24px var(--display);letter-spacing:.05em;margin:0}
+input[type=text],textarea{font:14px var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--line);padding:9px 10px;width:100%;border-radius:0}
+textarea{min-height:80px}
+input[type=file]{font:inherit;color:var(--fg);max-width:100%}
+footer{color:var(--muted);font:11px/1.6 var(--mono);border-top:1px solid var(--line);padding-top:14px}
+footer a{color:var(--muted)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:420px){.poster{grid-template-columns:72px minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+
+<div id="viewMain" class="wrap" style="gap:18px">
+ <div class="top">
+  <h1><em>Now showing</em>My Showtimes</h1>
+  <button id="toSettings" class="gear" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+ </div>
+ <div class="chips" id="tabs" role="group" aria-label="List">
+  <button class="chip" type="button" data-tab="watch" aria-pressed="true">Watchlist</button>
+  <button class="chip" type="button" data-tab="likes" aria-pressed="false">Likes</button>
+  <button class="chip" type="button" data-tab="stream" aria-pressed="false">Streaming</button>
+ </div>
+ <div class="chips" id="place" role="group" aria-label="Place"></div>
+ <div id="status" class="status" role="status" aria-live="polite"></div>
+
+ <div id="paneShows" class="wrap" style="gap:14px">
+  <div class="chips" id="dayChips" role="group" aria-label="Day"></div>
+  <div class="chips" id="venueChips" role="group" aria-label="Theater"></div>
+  <p id="count" class="count"></p>
+  <div id="results" class="grid"></div>
+ </div>
+
+ <div id="paneStream" class="wrap" style="gap:14px" hidden>
+  <div class="chips" id="svcChips" role="group" aria-label="Service"></div>
+  <div class="row"><button id="scan" class="btn primary" type="button">Scan streaming</button><span id="tmStatus" class="status" role="status" aria-live="polite"></span></div>
+  <p id="scount" class="count"></p>
+  <div id="sresults" class="grid"></div>
+ </div>
+</div>
+
+<div id="viewSettings" class="wrap" style="gap:18px" hidden>
+ <div class="top"><h1><em>Settings</em>Your Setup</h1></div>
+ <div class="row"><button id="toMain" class="btn primary" type="button">Back to showtimes</button></div>
+ <div class="chips" id="setTabs" role="group" aria-label="Settings sections">
+  <button class="chip" type="button" data-set="lists" aria-pressed="true">Lists</button>
+  <button class="chip" type="button" data-set="places" aria-pressed="false">Places</button>
+  <button class="chip" type="button" data-set="tmdb" aria-pressed="false">Posters &amp; streaming</button>
+ </div>
+
+ <div id="setLists" class="wrap" style="gap:14px">
+  <div class="panel">
+   <h3>Watchlist</h3>
+   <div id="wlStatus" class="status"></div>
+   <p>On Letterboxd: Settings, Import &amp; Export, Export your data. Upload <b>watchlist.csv</b> from the zip.</p>
+   <input id="wlFile" type="file" accept=".csv,text/csv,text/plain">
+   <details><summary>Paste instead</summary><textarea id="wlPaste" placeholder="Name,Year&#10;Sexy Beast,2000"></textarea><div class="row"><button id="wlLoad" class="btn" type="button">Use pasted list</button></div></details>
+  </div>
+  <div class="panel">
+   <h3>Likes</h3>
+   <div id="likesStatus" class="status"></div>
+   <p>From the same export, open the <b>likes</b> folder and upload <b>films.csv</b>.</p>
+   <input id="likesFile" type="file" accept=".csv,text/csv,text/plain">
+  </div>
+ </div>
+
+ <div id="setPlaces" class="wrap" style="gap:14px" hidden>
+  <div class="panel">
+   <h3>Home</h3>
+   <div class="chips" id="homeChips"></div>
+   <h3>Away</h3>
+   <div class="chips" id="awayChips"></div>
+   <p id="placeNote"></p>
+   <p>To add a city, edit <b>config.json</b> in your GitHub repository (see README), then run the Update showtimes action once.</p>
+  </div>
+ </div>
+
+ <div id="setTmdb" class="wrap" style="gap:14px" hidden>
+  <div class="panel">
+   <h3>TMDB key</h3>
+   <p>Used for posters and for checking HBO Max, Criterion Channel and Kanopy. Saved on this device only.</p>
+   <input id="tmKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your TMDB API key" aria-label="TMDB API key">
+   <div class="row"><button id="tmSave" class="btn primary" type="button">Save and test</button><button id="tmClear" class="btn" type="button">Clear saved posters and streaming results</button></div>
+   <div id="tmKeyStatus" class="status"></div>
+  </div>
+ </div>
+</div>
+
+<footer>
+ <div>Showtimes via <a href="https://scenef.com" target="_blank" rel="noopener">SceneF</a>. Film matching uses title and year, so check the theater before you go.</div>
+ <div>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability is provided by JustWatch through TMDB.</div>
+ <div>Personal, non-commercial use.</div>
+</footer>
+</div>
+<script>
+/*PURE*/
+const TZ='America/Los_Angeles';
+function norm(s){
+  return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+    .replace(/&/g,' and ').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
+}
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c==='"') q=true;
+    else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(f);f='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[] }
+    else f+=c;
+  }
+  row.push(f); if(row.some(x=>x.trim()!==''))rows.push(row);
+  return rows;
+}
+function parseWatchlist(text){
+  const out=[];
+  const t=text.replace(/^﻿/,'').trim();
+  if(!t) return out;
+  const first=t.split(/\r?\n/)[0].toLowerCase();
+  if(first.includes('name')&&first.includes(',')){
+    const rows=parseCSV(t); const h=rows[0].map(x=>x.trim().toLowerCase());
+    const ni=h.indexOf('name'), yi=h.indexOf('year');
+    for(const r of rows.slice(1)){ const name=(r[ni]||'').trim(); if(name) out.push({name,year:parseInt(r[yi],10)||null}) }
+    return out;
+  }
+  for(const line of t.split(/\r?\n/)){
+    const s=line.trim(); if(!s) continue;
+    let m=s.match(/^(.*?)\s*\((\d{4})\)\s*$/);
+    if(m) out.push({name:m[1],year:+m[2]});
+    else { m=s.match(/^(.*?),\s*(\d{4})$/); out.push(m?{name:m[1].replace(/^"|"$/g,''),year:+m[2]}:{name:s,year:null}) }
+  }
+  return out;
+}
+function flattenNested(payloads){
+  const out=[],seen=new Set();
+  for(const p of payloads) for(const v of (p.venues||[])) for(const s of (v.showtimes||[])){
+    if(s.screening_id){ if(seen.has(s.screening_id)) continue; seen.add(s.screening_id) }
+    const f=s.film||{}; if(!f.title) continue;
+    const st=new Date(s.starts_at); if(isNaN(st)) continue;
+    const vn=s.venue||v;
+    out.push({key:f.key||norm(f.title)+(f.year||''),title:f.title,year:f.year||null,runtime:f.runtime_min||null,
+      directors:f.directors||[],venueId:(p.region||'')+':'+(vn.venue_id||vn.name),venue:vn.name||v.name,hood:vn.neighborhood||'',
+      starts:st,url:s.ticket_url||'',tier:s.source_tier||'',tags:s.tags||[]});
+  }
+  const asOf=payloads.map(p=>p.data_as_of).filter(Boolean).sort()[0]||null;
+  return {screenings:out,asOf,filmCount:0};
+}
+function parseListings(obj){
+  if(obj&&Array.isArray(obj.venues)&&obj.venues.some(v=>Array.isArray(v.showtimes))) return flattenNested([obj]);
+  if(Array.isArray(obj)) obj={screenings:obj};
+  const films={}, venues={};
+  (obj.films||[]).forEach(f=>{ const k=f.key||f.filmKey||f.slug; if(k) films[k]=f });
+  (obj.venues||[]).forEach(v=>{ if(v.id) venues[v.id]=v });
+  let raw=obj.screenings||obj.results||[];
+  if(!raw.length && (obj.films||[]).some(f=>Array.isArray(f.screenings))){
+    raw=[]; obj.films.forEach(f=>(f.screenings||[]).forEach(s=>raw.push(Object.assign({filmKey:f.key||f.slug},s))));
+  }
+  const out=[];
+  for(const s of raw){
+    const film=films[s.filmKey]||(typeof s.film==='object'&&s.film)||{};
+    const title=film.title||s.title; if(!title) continue;
+    const starts=new Date(s.startsAt||s.start||s.datetime||''); if(isNaN(starts)) continue;
+    const vid=s.venueId||(s.venue&&s.venue.id)||'';
+    const v=venues[vid]||(s.venue&&typeof s.venue==='object'?s.venue:{});
+    out.push({
+      key:film.key||s.filmKey||norm(title)+(film.year||s.year||''),
+      title, year:film.year||s.year||null, runtime:film.runtimeMin||s.runtimeMin||null,
+      directors:film.directors||s.directors||[],
+      venueId:vid||v.name||'unknown',
+      venue:v.name||(typeof s.venue==='string'?s.venue:'')||vid||'Unknown theater',
+      hood:v.neighborhood||'', starts, url:s.ticketUrl||s.ticketURL||''
+    });
+  }
+  return {screenings:out, asOf:obj.data_as_of||obj.generated||null, filmCount:Object.keys(films).length};
+}
+function buildIndex(wl){
+  const idx=new Map();
+  for(const w of wl){ const n=norm(w.name); if(!n) continue; if(!idx.has(n)) idx.set(n,[]); idx.get(n).push({n,y:w.year,name:w.name}) }
+  return idx;
+}
+function matchFilm(title,year,idx){
+  const n=norm(title); const hit=idx.get(n);
+  if(hit){ const e=hit.find(e=>!year||!e.y||Math.abs(year-e.y)<=1); if(e) return {type:'match',entry:e} }
+  if(!year){
+    const padded=' '+n+' ';
+    for(const [k,list] of idx){ if(k.length>=8 && padded.includes(' '+k+' ')) return {type:'maybe',entry:list[0]} }
+  }
+  return null;
+}
+function matchAll(screenings,wl){
+  const idx=buildIndex(wl); const byFilm=new Map(); const cache=new Map();
+  for(const s of screenings){
+    if(!cache.has(s.key)) cache.set(s.key,matchFilm(s.title,s.year,idx));
+    const m=cache.get(s.key); if(!m) continue;
+    if(!byFilm.has(s.key)) byFilm.set(s.key,{key:s.key,title:s.title,year:s.year,runtime:s.runtime,directors:s.directors,type:m.type,screenings:[]});
+    byFilm.get(s.key).screenings.push(s);
+  }
+  return [...byFilm.values()];
+}
+/*END*/
+const WL_SNAPSHOT=[["Nocturnal Animals",2016],["Léon: The Professional",1994],["Aliens",1986],["Mean Girls",2004],["First Reformed",2017],["The Usual Suspects",1995],["Casino Royale",2006],["The Life Aquatic with Steve Zissou",2004],["Howl's Moving Castle",2004],["Suspiria",2018],["The Evil Dead",1981],["I Am Legend",2007],["Close Encounters of the Third Kind",1977],["127 Hours",2010],["A Serious Man",2009],["American Honey",2016],["Rush",2013],["Nosferatu",1922],["Insomnia",2002],["Brigsby Bear",2017],["Persepolis",2007],["There's Something About Mary",1998],["Keanu",2016],["Westworld",1973],["The Breadwinner",2017],["It's Kind of a Funny Story",2010],["Precious",2009],["Pink Floyd: The Wall",1982],["Henry: Portrait of a Serial Killer",1986],["All Quiet on the Western Front",1930],["Begotten",1989],["The Passion of Anna",1969],["Tokyo Twilight",1957],["Music Within",2007],["Street of Shame",1956],["Awaara",1951],["Salaam Bombay!",1988],["The Strange Thing About the Johnsons",2011],["The Disappearance of Eleanor Rigby: Him",2013],["Hour of the Wolf",1968],["Like Water for Chocolate",1991],["Walk the Line",2005],["20th Century Women",2016],["Beginners",2010],["The Broken Circle Breakdown",2012],["Crumb",1994],["Day of Anger",1967],["Better Off Dead...",1985],["The Dancing Pig",1907],["Lolita",1962],["The Lonely Island Presents: The Unauthorized Bash Brothers Experience",2019],["Santa Sangre",1989],["Late Summer",2001],["Harakiri",1962],["1408",2007],["7 Days in Hell",2015],["The Strangers",2008],["One-Eyed Jacks",1961],["Atman",1975],["Satantango",1994],["La Collectionneuse",1967],["American Gigolo",1980],["Martian Child",2007],["Boulevard Nights",1979],["The Wanderers",1979],["Paisan",1946],["Songs from the Second Floor",2000],["Stranger Than Paradise",1983],["Steel Magnolias",1989],["Games",1967],["Häxan",1922],["Matewan",1987],["Fat City",1972],["Woodshock",2017],["The Lovers",2017],["The Stunt Man",1980],["Medium Cool",1969],["Brazil",1985],["The Great Buster: A Celebration",2018],["The Secret Adventures of Tom Thumb",1993],["Down by Law",1986],["November",2017],["Bullet Ballet",1998],["Throw Away Your Books, Rally in the Streets",1971],["On the Silver Globe",1988],["Army of Shadows",1969],["The Thief and the Cobbler",1993],["The Wages of Fear",1953],["The Emperor's Naked Army Marches On",1987],["As I Was Moving Ahead, Occasionally I Saw Brief Glimpses of Beauty",2000],["The Blue Lamp",1950],["My Voyage to Italy",1999],["Buñuel in the Labyrinth of the Turtles",2018],["Slacker",1990],["The Coward",1965],["Summer with Monika",1953],["Moscow Square",2001],["Heaven's Gate",1980],["Post Tenebras Lux",2012],["A Separation",2011],["A Cop",1972],["State of Siege",1972],["Jigoku",1960],["Rumble Fish",1983],["The Umbrellas of Cherbourg",1964],["The Lineup",1958],["The Big Heat",1953],["Murder by Contract",1958],["Rififi",1955],["Spanish Movie",2009],["3 Idiots",2009],["The Heartbreak Kid",1972],["Bāhubali: The Beginning",2015],["Dersu Uzala",1975],["Brick",2005],["Princess Cyd",2017],["Rafiki",2018],["The Green Ray",1986],["Gallivant",1996],["Carnival Night",1956],["Veronika Voss",1982],["Crazy Love",2007],["Into the Abyss",2011],["David Holzman's Diary",1967],["The Golden Coach",1952],["To Be or Not to Be",1942],["Weekend",1967],["Embrace of the Serpent",2015],["La Belle Noiseuse",1991],["Palo Alto",2013],["A Single Man",2009],["Kes",1969],["Niagara",1953],["Nostalgia",1983],["The Ritual",2017],["I'm Still Here",2010],["The Golden Glove",2019],["Death in Venice",1971],["The Eyes of My Mother",2016],["Primer",2004],["Land of Mine",2015],["Under the Skin",2013],["Yours Truly",2019],["Memories in March",2010],["Tetsuo: The Iron Man",1989],["The Connection",1961],["The Society of the Spectacle",1974],["Dreams That Money Can Buy",1947],["World of Tomorrow",2015],["Escape from the Liberty Cinema",1990],["Naked",1993],["Tumbbad",2018],["Mandy",2018],["Double Indemnity",1944],["The Seventh Continent",1989],["Benny's Video",1992],["Diner",1982],["Two Women",1960],["Film Noir: Bringing Darkness to Light",2006],["Harold and Lillian: A Hollywood Love Story",2015],["Earth",1930],["A Thousand and One Nights",1969],["Pollock",2000],["Ordet",1955],["The Story of Temple Drake",1933],["Organic Honey's Visual Telepathy",1972],["L'Argent",1983],["Upstream Color",2013],["Cameraperson",2016],["Bigger Than Life",1956],["Café Society",2016],["Atonement",2007],["The Grapes of Wrath",1940],["The Moment of Truth",1965],["Our Time",2018],["Baden Baden",2016],["Searching for Bobby Fischer",1993],["Cinematographer Style",2006],["Coffee and Cigarettes",2003],["Spellbound",1945],["Ben-Hur",1959],["José",2018],["1900",1976],["The Art of Self-Defense",2019],["Sleep Has Her House",2017],["And God Said to Cain",1970],["Mephisto",1981],["The Merciless",2017],["To Die For",1995],["What's Up, Doc?",1972],["Le Havre",2011],["They Live by Night",1948],["Fruit of Paradise",1970],["The Turin Horse",2011],["Dogman",2018],["The Seashell and the Clergyman",1928],["The Cube",1969],["News from Home",1976],["The Horse Thief",1986],["A Personal Journey with Martin Scorsese Through American Movies",1995],["Fists in the Pocket",1965],["The Cloud-Capped Star",1960],["Heaven Can Wait",1943],["Diary of a Country Priest",1951],["Young Mr. Lincoln",1939],["Paradise: Love",2012],["My Left Foot: The Story of Christy Brown",1989],["The Happiest Day in the Life of Olli Mäki",2016],["Spaghetti Blockchain",2019],["Sons of Denmark",2019],["Belladonna of Sadness",1973],["Khrustalyov, My Car!",1998],["Hours for Jerome",1982],["Eastern Promises",2007],["The Road",2009],["Black Girl",1966],["Transit",2018],["Rabbit-Proof Fence",2002],["The Souvenir",2019],["Safe",1995],["Knives and Skin",2019],["The Image Book",2018],["A Sun",2019],["The Great Buddha+",2017],["The Mystery of Picasso",1956],["Domino",2005],["The Wild Goose Lake",2019],["Certified Copy",2010],["Good Morning",1959],["A Short Film About Killing",1988],["3/4",2017],["The Daughters of Fire",2018],["HyperNormalisation",2016],["Kaili Blues",2015],["Breakfast on Pluto",2005],["After Life",1998],["The Hours",2002],["Fearless",1993],["Beyond the Valley of the Dolls",1970],["The Honeymoon Killers",1970],["Il Posto",1961],["Le Silence de la mer",1949],["The Puppetmaster",1993],["Can of Worms",1999],["Naked Lunch",1991],["Daughters of the Dust",1991],["Me and You and Everyone We Know",2005],["DAU. Nora Mother",2020],["The Band Wagon",1953],["Summer Palace",2006],["The Housemaid",1960],["Elvira Madigan",1967],["The Fall",2019],["Wake in Fright",1971],["Human Flow",2017],["Memories of Matsuko",2006],["Xiu Xiu: The Sent-Down Girl",1998],["I Am Not Madame Bovary",2016],["Blindspotting",2018],["Unforgivable Blackness: The Rise and Fall of Jack Johnson",2005],["Sid and Nancy",1986],["Harvest: 3,000 Years",1975],["The Boy Who Harnessed the Wind",2019],["Intermission",2003],["Boy A",2007],["Pull My Daisy",1959],["Whelm",2019],["The Great Waltz",1938],["A Matador's Mistress",2008],["Napoleon",1927],["Olympia Part One: Festival of the Nations",1938],["The City of Lost Children",1995],["The Killing Fields",1984],["Pierrot le Fou",1965],["Contempt",1963],["La Notte",1961],["La Terra Trema",1948],["Senso",1954],["The Wayward Wife",1953],["Miracle in Milan",1951],["Hangover Square",1945],["So Long, My Son",2019],["My Twentieth Century",1989],["Kagemusha",1980],["The Cook, the Thief, His Wife & Her Lover",1989],["The Color of Pomegranates",1969],["The Lost Honor of Katharina Blum",1975],["Brief Encounter",1945],["October (Ten Days that Shook the World)",1928],["Triumph of the Will",1935],["Universal Citizen",1987],["The Spider's Stratagem",1970],["The Frenzy of Orlando",1975],["Footprints on the Moon",1975],["The Green Inferno",2013],["The Red Shoes",1948],["Black Coal, Thin Ice",2014],["Landscape in the Mist",1988],["The Illusionist",2010],["Morvern Callar",2002],["The Death & Life of John F. Donovan",2018],["That Day, on the Beach",1983],["Les Misérables",2019],["Eve's Bayou",1997],["Supa Modo",2018],["I'm Thinking of Ending Things",2020],["The Thin Man",1934],["The Eight Hundred",2020],["Bajirao Mastani",2015],["Martha Marcy May Marlene",2011],["Synecdoche, New York",2008],["Branded to Kill",1967],["Irma Vep",1996],["Deadly Sweet",1967],["Salon Kitty",1976],["Hanagatami",2017],["Freddy Got Fingered",2001],["Ishtar",1987],["Coma",1978],["The Last Party",1993],["The Virgin Suicides",1999],["Hiroshima Mon Amour",1959],["Happy as Lazzaro",2018],["Sunrise: A Song of Two Humans",1927],["Deep Red",1975],["Piercing",2018],["Make Way for Tomorrow",1937],["Train to Busan",2016],["Lost River",2014],["Le Trou",1960],["Beach Rats",2017],["Mother of George",2013],["Beginning",2020],["The Legend of the Suram Fortress",1985],["Mr. Klein",1976],["Miller's Crossing",1990],["Presentation, or Charlotte and Her Steak",1951],["Homeland: Iraq Year Zero",2015],["Woman in the Dunes",1964],["The Gambler",1974],["Caravaggio",1986],["Aria",1987],["Querelle",1982],["Lola",1981],["Limite",1931],["Side by Side",2012],["The Bigamist",1953],["The Hitch-Hiker",1953],["Roman Polanski: Wanted and Desired",2008],["The Young Girls of Rochefort",1967],["Macario",1960],["Tommaso",2019],["The Cow",1969],["Nothing Changes: Art for Hank's Sake",2018],["Phantom Love",2007],["Solange: When I Get Home",2019],["Erotic Witchcraft",1972],["Code Unknown",2000],["Chaos, This Is?",2007],["Violent Cop",1989],["Son of the White Mare",1981],["The Wrong Trousers",1993],["House of 1000 Corpses",2003],["Belly",1998],["Heart of a Dog",2015],["Sleepwalk",1986],["We Broke Up",2021],["About Endlessness",2019],["Kuso",2017],["Barb & Star Go to Vista Del Mar",2021],["Moulin Rouge!",2001],["The Lunchbox",2013],["What Happened Was...",1994],["All Ladies Do It",1992],["Caligula",1979],["In the Realm of the Senses",1976],["Chinese Roulette",1976],["Living in Oblivion",1995],["Toni Erdmann",2016],["Henri-Georges Clouzot's Inferno",2009],["Possession",1981],["Traffic",2000],["Irreversible",2002],["The Dead Zone",1983],["Flesh for Frankenstein",1973],["Arrival",2016],["Swallow",2019],["The Last Man on Earth",1964],["Theatre of Blood",1973],["The Abominable Dr. Phibes",1971],["Nausicaä of the Valley of the Wind",1984],["Last Year at Marienbad",1961],["This Is How the World Ends",2000],["Hot Girls Wanted",2015],["Victoria",2015],["The Descendants",2011],["The Inauguration of the Pleasure Dome",1954],["Gummo",1997],["The White Ribbon",2009],["The Son's Room",2001],["Meantime",1983],["Summer of 85",2020],["An Autumn Afternoon",1962],["The Misfits",1961],["The Secret in Their Eyes",2009],["Ben Is Back",2018],["The Thin Blue Line",1988],["Nothing Sacred",1937],["OSS 117: Cairo, Nest of Spies",2006],["For All Mankind",1989],["Ema",2019],["Marie Antoinette",2006],["Cleaners",2019],["Eyimofe (This Is My Desire)",2020],["Film",1965],["Notfilm",2015],["Story of Women",1988],["Freud: The Secret Passion",1962],["Diva",1981],["Brother",1997],["America to Me",2018],["Passenger",1963],["Roadie",2011],["The Jazz Loft According to W. Eugene Smith",2016],["Kills on Wheels",2016],["Entr'acte",1924],["The Blood of a Poet",1932],["Venom and Eternity",1951],["Zorns Lemma",1970],["Back and Forth",1969],["Rape",1969],["Puce Moment",1949],["Ballet Mécanique",1924],["A",1965],["Alice",1988],["Dogville",2003],["Black Peter",1964],["Mouchette",1967],["I Don't Hate Las Vegas Anymore",1994],["The Damned",1969],["After Blue (Dirty Paradise)",2021],["Big Trouble in Little China",1986],["The Aerial",2007],["Equals",2015],["Hard to Be a God",2013],["Gandhi",1982],["Apples",2020],["Loves of a Blonde",1965],["Tokyo Drifter",1966],["August at Akiko's",2018],["Cinéma Vérité: Defining the Moment",2000],["The Lights Are on, No One's Home",2020],["Sweet Charity",1969],["The Mother and the Whore",1973],["O'er the Land",2009],["Sugar",2008],["The Last Days of Disco",1998],["Mr. Arkadin",1955],["Where Is the Friend's House?",1987],["Suddenly, Last Summer",1959],["Dancer in the Dark",2000],["Reminiscences of a Journey to Lithuania",1972],["The Brig",1964],["Unfaithful",2002],["Change in the Family",2018],["We All Loved Each Other So Much",1974],["Kelly's Heroes",1970],["Tennessee's Partner",1955],["A Horse Is Not a Metaphor",2009],["The Night",1992],["Testament of Orpheus",1960],["The Duellists",1977],["Streetwise",1984],["Slack Bay",2016],["The Man Without a Face",1950],["Two Monks",1934],["The Ghost Writer",2010],["Ahed's Knee",2021],["Great Freedom",2021],["Malina",1991],["Dante's Inferno",1911],["The Wolf House",2018],["Drinkwater",2021],["Jeanne Dielman, 23, quai du Commerce, 1080 Bruxelles",1975],["The Tale of King Crab",2021],["The Color of Paradise",1999],["Something Wild",1961],["High Art",1998],["Time Piece",1965],["Man Is Not a Bird",1965],["Impressions of the Old Marseille Harbor",1929],["A Light-Play in Black-White-Gray",1930],["What About Bob?",1991],["The Intouchables",2011],["The Night Of",2016],["The Gang's All Here",1943],["Man on Fire",2004],["The Big Blue",1988],["Private Benjamin",1980],["Kiss and Make-Up",1934],["Rosetta",1999],["The Son",2002],["Electra, My Love",1974],["7 Deaths of Maria Callas",2020],["Brian and Charles",2022],["Auto Focus",2002],["Cat People",1982],["Corner Office",2022],["The Great Outdoors",1988],["The Sweet Escape",2015],["Suraj Ka Satvan Ghoda",1992],["Small Town Wisconsin",2020],["Butterfly in the Sky",2022],["Vanya on 42nd Street",1994],["Whirlpool of Fate",1925],["Career Opportunities",1991],["Mad God",2021],["The Queen of Versailles",2012],["Dead End",1937],["Contemporary Color",2016],["Man of the West",1958],["Born of Fire",1987],["Falling in Love",1984],["A Night of Knowing Nothing",2021],["Calendar",1993],["Exotica",1994],["The Sweet Hereafter",1997],["The Adjuster",1991],["Titan A.E.",2000],["Passing",2021],["Death Becomes Her",1992],["Blonde",2022],["The Keepers",1991],["Summer Heights High",2007],["Twice a Man",1963],["Shades and Drumbeats",1964],["A Dangerous Method",2011],["Last Night at the Alamo",1983],["The Whole Shootin' Match",1978],["Valley Girl",1983],["Big Night",1996],["All These Sleepless Nights",2016],["Piccadilly",1929],["The Hero",1966],["Bubble Bath",1980],["Funny Pages",2022],["Nitrate Kisses",1992],["Sweet Bird of Youth",1962],["From the Terrace",1960],["Being There",1979],["The Verdict",1982],["Honeyland",2019],["Desert Fury",1947],["Vampyr",1932],["A Death in the Gunj",2016],["The Steel Helmet",1951],["Crooklyn",1994],["Return to Paradise",1998],["Pulse",2001],["Smile",2022],["The Boy Friend",1971],["We're All Going to the World's Fair",2021],["Broker",2022],["Decision to Leave",2022],["All the Beauty and the Bloodshed",2022],["Starfuckers",2022],["The Kingdom",1994],["Pale Flower",1964],["Hallelujah",1929],["Emperor Jones",1933],["Sweet Sweetback's Baadasssss Song",1971],["Black Chariot",1971],["Talk to Her",2002],["The Conquest of the Pole",1912],["Real Women Have Curves",2002],["Eating Our Way to Extinction",2021],["Give Me Liberty",2019],["Melancholia",2011],["Main Theme",1984],["The Great Silence",1968],["Bad Vegan: Fame. Fraud. Fugitives.",2022],["The Hunter",1980],["Stormy Weather",1943],["Zola",2020],["Melvin and Howard",1980],["The Wonder",2022],["Ticket of No Return",1979],["Baby Doll",1956],["A Face in the Crowd",1957],["Paris Je T'aime",2006],["Scorpio Rising",1963],["Dear Zachary: A Letter to a Son About His Father",2008],["M3GAN",2022],["Boy Meets Girl",1984],["Magnificent Warriors",1987],["Manifesto",2015],["Bruiser",2022],["Bruiser",2021],["Take This Waltz",2011],["Something Wild",1986],["I've Loved You So Long",2008],["Moon Garden",2022],["The Settlers",2023],["Tour de Pharmacy",2017],["Bodies Bodies Bodies",2022],["Strictly Ballroom",1992],["Funeral Parade of Roses",1969],["Shakedown",2018],["Clint Eastwood's West",2011],["Gozu",2003],["Flight of the Navigator",1986],["Jane B. by Agnès V.",1988],["Blue Bayou",2021],["Barefoot Gen",1983],["Paprika",2006],["Awaken",2018],["Jumbo",2020],["Suzhou River",2000],["Starman",1984],["Lo",2009],["A Matter of Life and Death",1946],["Porky's",1981],["The Bikeriders",2023],["Wise Blood",1979],["Fingernails",2023],["Arlington Road",1999],["Pathaan",2023],["Jerrod Carmichael: Rothaniel",2022],["Five Broken Cameras",2011],["Wings",1927],["The Small Back Room",1949],["Love Jones",1997],["The Wind Will Carry Us",1999],["Japón",2002],["Bullets or Ballots",1936],["King of Jazz",1930],["Cremaster 1",1996],["Manhunter",1986],["Any Given Sunday",1999],["964 Pinocchio",1991],["Fellow Travelers",2023],["Memory Screen",1991],["Nebraska",2013],["Norma Rae",1979],["Roman Holiday",1953],["Humanist Vampire Seeking Consenting Suicidal Person",2023],["What a Way to Go!",1964],["Ziegfeld Follies",1945],["Till the Clouds Roll By",1946],["Abigail",2024],["In Our Day",2023],["Streets of Fire",1984],["The Cell",2000],["The Cheap Detective",1978],["Ilya Muromets",1956],["Threads",1984],["Love Liza",2002],["Things to Do in Denver When You're Dead",1995],["Union Station",1950],["Teaches of Peaches",2024],["The Raffle",1991],["Detour",1945],["Performance",1970],["Electric Dragon 80000V",2001],["The Big Trail",1930],["Shine Your Eyes",2020],["Black Mirror: Common People",2025],["'Round Midnight",1986],["Wanda",1970],["Love Letter",1995],["Love Hotel",1985],["Crying Out Love in the Center of the World",2004],["Saturday Night and Sunday Morning",1960],["The Quiet Man",1952],["Hobson's Choice",1954],["Nowhere",1997],["Withnail & I",1987],["Private Life",2018],["Ngāti",1987],["Unzipped",1995],["A Short Story",2022],["The Dreamers",2003],["Four Lions",2010],["The Three Musketeers",1973],["Dogfight",1991],["Short Circuit",1986],["Playing Men",2017],["Litan",1982],["Jean de Florette",1986],["Soylent Green",1973],["Night of the Juggler",1980],["White Material",2009],["Nothing But a Man",1964],["Dollman",1991],["They Shoot Horses, Don't They?",1969],["Phenomenon",1996],["Night Shift",1982],["Donkey Skin",1970],["Breaking the Waves",1996],["City of Pirates",1983],["The Hypothesis of the Stolen Painting",1978],["Three Crowns of the Sailor",1983],["The Peanut Butter Solution",1985],["The Naked Kiss",1964],["Cairo Station",1958],["Sorcerer",1977],["Night Moves",1975],["Queen of Diamonds",1991],["Something Wicked This Way Comes",1983],["I Am Sam",2001],["Tetro",2009],["Hard Rock Zombies",1985],["Lake Mungo",2008],["The Vanishing",1988],["Gregory Crewdson: Brief Encounters",2012],["Where Are My Children?",1916],["The Client",1994],["Cemetery Man",1994],["A Room with a View",1986],["Black Christmas",1974],["Bringing Up Baby",1938],["America America",1963],["Punishment Park",1971],["The Mission",1986],["All My Good Countrymen",1969],["Desire",1958],["Barney's Version",2010],["Skinned Deep",2004],["Resurrection",2025],["Love Is All You Need",2012],["Silver Star",2024],["Household Saints",1993],["Zëiram",1991],["Nayakan",1987],["Highlander",1986],["Quadrophenia",1979],["Howards End",1992],["Mickey One",1965],["Targets",1968],["The Wild Bunch",1969],["i hate myself :)",2013],["Tiny Furniture",2010],["I.K.U.",2000],["Fresh Kill",1994],["Dance Freak",2025],["Personal Problems",1980],["Let the Right One In",2008],["Contact",1997],["Deep Blue Sea",1999],["The Final Cut",2004],["Small Soldiers",1998],["Frequency",2000],["Made in Hong Kong",1997],["Far from Heaven",2002],["Svengali",1931],["Blind Husbands",1919],["Cold Turkey",1971],["The Magnificent Ambersons",1942],["Mildred Pierce",1945],["T-Men",1947],["The Big Combo",1955],["Young Man with a Horn",1950],["My Blueberry Nights",2007],["An Unmarried Woman",1978],["Used Cars",1980],["The Red Light Bandit",1968],["O-Bi, O-Ba: The End of Civilization",1985],["Meet the Feebles",1989],["The Human Condition I: No Greater Love",1959],["Swing Girls",2004],["The Lovers on the Bridge",1991],["Bugsy Malone",1976],["Out of the Blue",1980],["The Man Who Planted Trees",1987],["The Station Agent",2003],["Radio",2003],["The Sadness",2021],["Dhurandhar",2025],["Paid in Full",2002],["Juice",1992],["The Super Cops",1974],["Angelo My Love",1983],["Kids",1995],["Cops and Robbers",1973],["On the Bowery",1956],["The Incident",1967],["Liquid Sky",1982],["Visitors from the Galaxy",1981],["The Way It Was",2025],["Night on Earth",1991],["Reprise",2006],["Gloria",1980],["Birth",2004],["Urban Cowboy",1980],["Look Who's Talking",1989],["Greed",1924],["Main Hoon Na",2004],["Anniversary",2025],["The Joker is Wild",1957],["Pixote",1980],["Maîtresse",1976],["Letter Never Sent",1960],["The Unfaithful Wife",1969],["Wildflower",1991],["Amistad",1997],["I Live in Fear",1955],["The Exterminating Angel",1962],["Possibly in Michigan",1983],["Bike Boy",1967],["The Remains of the Day",1993],["Rebels of the Neon God",1992],["The Terminal",2004],["Lucky",2005],["Modulations",1998],["Humpday",2009],["Mini",1975],["Fourteen Days in May",1987],["Ky Nam Inn",2025],["The Green Music Box",1955],["Messy",2024],["Robin Hood: Prince of Thieves",1991],["Joe Versus the Volcano",1990],["Clouds of Sils Maria",2014],["The Descent",2005],["Sukiyaki Western Django",2007],["Surviving Earth",2025],["Lovely to Look At",1952],["Shakti",2025],["Dillinger",1973],["The Golden Spurtle",2025],["Love on Delivery",1994],["Deconstructing Harry",1997],["The End of Violence",1997],["True Lies",1994],["Petite Maman",2021],["Babel",2006],["Klute",1971],["Great Expectations",1946],["Gerry",2002],["Decoding Annie Parker",2013],["Bush Mama",1979],["Meet John Doe",1941],["The Public Enemy",1931],["Angels with Dirty Faces",1938],["Captains Courageous",1937],["Gunga Din",1939],["The Bad and the Beautiful",1952],["Taking Chance",2009],["The Cage",1964],["Pastoral: To Die in the Country",1974],["The Spy Who Loved Me",1977],["Live and Let Die",1973],["Uptight",1968],["Raw Deal",1948],["The Passenger",1975],["The Last One for the Road",2025],["Some Came Running",1958],["I Vitelloni",1953],["Bellissima",1951],["Wild",2014],["Street Scene",1931],["The Earrings of Madame de...",1953],["The Good Earth",1937],["La Ciénaga",2001],["The Headless Woman",2008],["In a Year with 13 Moons",1978],["Albela",2001],["Rose of Nevada",2025],["Demolition",2015],["Queen Christina",1933],["Reflections of Evil",2002],["Two People Exchanging Saliva",2024],["God's Own Country",2017],["Everybody Rides the Carousel",1976],["Big Deal on Madonna Street",1958],["Johnny 316",1998],["The Science of Sleep",2006],["High Heels",1991],["Edge of Summer",2024],["The Spirit of the Beehive",1973],["Close",2022],["Julien Donkey-Boy",1999],["Ballast",2008],["A Special Day",1977],["Nine to Five",1980],["Pandora and the Flying Dutchman",1951],["200 Cigarettes",1999],["Exhibiting Forgiveness",2024],["State of Grace",1990],["Joe's Apartment",1996],["The Emigrants",1971],["The Long Day Closes",1992],["Despiser",2003],["Straight Time",1978],["The War of the Worlds: Next Century",1981],["The Farm: Angola, USA",1998],["Free in Deed",2015],["Heavy Metal",1981],["The Wild Parrots of Telegraph Hill",2003],["They Call Me Trinity",1970],["Clifford",1994],["John Q",2002],["Peter Hujar's Day",2025],["The Great Race",1965],["To Catch a Thief",1955],["Seven Beauties",1975],["Comedian",2002],["The Swimmer",1968],["Landscape Suicide",1986],["Freaky Tales",2024],["Dance with the Devil",1997],["Late Fame",2025],["Phantom of the Paradise",1974],["Hollywood Shuffle",1987],["Jo Jo Dancer, Your Life Is Calling",1986],["An Appreciation of Les Blank by Werner Herzog",2013],["Always for Pleasure",1978],["Kiss the Ground",2020],["Genghis Blues",1999],["The Biggest Little Farm",2018],["About Last Night...",1986],["Haru",1996],["Cecil B. Demented",2000],["The Spook Who Sat by the Door",1973],["Babette's Feast",1987],["The Lost Daughter",2021],["Fish Tank",2009],["Samba Traoré",1992],["Midnight Run",1988],["The Friends of Eddie Coyle",1973],["House of Games",1987],["Thesis",1996],["School in the Crosshairs",1981],["World of Glory",1991],["Joysticks",1983],["His Motorbike, Her Island",1986],["Skinamarink",2022],["Animalympics",1980],["The Village",2004],["Dìdi (弟弟)",2024],["How to Blow Up a Pipeline",2022],["The World According to Garp",1982],["I Wake Up Screaming",1941],["A Prophet",2009],["Sexy Beast",2000],["No Other Choice",2025],["Blow",2001],["Powder",1995],["Found Footage: The Making of the Patterson Project",2025]];
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const jget=(k,d)=>{ try{ const v=JSON.parse(store.get(k)); return v==null?d:v }catch(e){ return d } };
+function el(tag,attrs,...kids){ const e=document.createElement(tag);
+  if(typeof attrs==='string') e.className=attrs;
+  else for(const k in (attrs||{})){ if(k==='class')e.className=attrs[k]; else if(k==='text')e.textContent=attrs[k]; else e.setAttribute(k,attrs[k]) }
+  for(const kid of kids) if(kid!=null) e.append(kid); return e }
+function setStatus(node,msg,kind){ node.textContent=msg; node.className='status'+(kind?' '+kind:'') }
+
+/* ---------- per-timezone formatting ---------- */
+const FMT={};
+function fm(tz){ return FMT[tz]||(FMT[tz]={day:new Intl.DateTimeFormat('en-CA',{timeZone:tz}),time:new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}),label:new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric'})}) }
+
+/* ---------- state ---------- */
+const S={wl:[],likes:[],data:null,tab:'watch',day:'all',venues:new Set(),showV:false,home:null,away:null,mode:'home',tm:{},stream:{},svc:'all'};
+const SERVICES=[{id:'max',label:'HBO Max',re:/^(hbo\s*)?max$/i},{id:'criterion',label:'Criterion Channel',re:/criterion/i},{id:'kanopy',label:'Kanopy',re:/kanopy/i}];
+
+function restore(){
+  const wl=jget('ms.wl',null); S.wl=(wl&&wl.length?wl:WL_SNAPSHOT).map(([name,year])=>({name,year}));
+  S.likes=jget('ms.likes',[]).map(([name,year])=>({name,year}));
+  S.home=store.get('ms.home'); S.away=store.get('ms.away'); S.mode=store.get('ms.mode')==='away'?'away':'home';
+  S.tab=['watch','likes','stream'].includes(store.get('ms.tab'))?store.get('ms.tab'):'watch';
+  S.tm=jget('ms.tm',{}); S.stream=jget('ms.stream',{});
+}
+const saveList=(k,l)=>store.set(k,JSON.stringify(l.map(x=>[x.name,x.year])));
+
+/* ---------- data ---------- */
+const rowCache={};
+function screeningsOf(place){
+  if(rowCache[place.id]) return rowCache[place.id];
+  const out=[]; for(const r of place.rows||[]){ const d=new Date(r[8]); if(isNaN(d)) continue;
+    out.push({key:r[0],title:r[1],year:r[2],runtime:r[3],directors:r[4]||[],venueId:r[5],venue:r[6],hood:r[7],starts:d,url:r[9]||'',tier:r[10]||'',tags:r[11]||[]}) }
+  return rowCache[place.id]=out;
+}
+function curPlace(){
+  if(!S.data||!S.data.places||!S.data.places.length) return null;
+  const by=id=>S.data.places.find(p=>p.id===id);
+  const home=by(S.home)||S.data.places[0];
+  if(S.mode==='away'){ const a=by(S.away); if(a) return a }
+  return home;
+}
+async function loadData(){
+  setStatus($('status'),'Loading showtimes…','');
+  try{ const r=await fetch('data/showtimes.json',{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); S.data=await r.json(); }
+  catch(e){ S.data=null; setStatus($('status'),'No showtimes file yet. In GitHub, open Actions, run "Update showtimes", and wait for it to finish.','err'); renderAll(); return }
+  const p=curPlace(); const g=S.data.generated?new Date(S.data.generated):null;
+  setStatus($('status'),(p?p.label+' · '+screeningsOf(p).length+' screenings':'No places in data')+(g&&!isNaN(g)?' · updated '+fm('America/Los_Angeles').label.format(g)+' '+fm('America/Los_Angeles').time.format(g):''),'ok');
+  renderAll();
+}
+
+/* ---------- TMDB ---------- */
+async function tmdb(key,path,params){
+  const u=new URL('https://api.themoviedb.org/3'+path); u.searchParams.set('api_key',key);
+  for(const k in (params||{})) u.searchParams.set(k,params[k]);
+  for(let a=0;a<3;a++){
+    const r=await fetch(u);
+    if(r.status===401||r.status===403){ const e=new Error('auth'); e.auth=true; throw e }
+    if(r.status===429){ await new Promise(res=>setTimeout(res,(+r.headers.get('retry-after')||2)*1000)); continue }
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }
+  throw new Error('rate limited');
+}
+const yr=s=>{ const y=parseInt(String(s||'').slice(0,4),10); return isNaN(y)?null:y };
+function pick(results,title,year){
+  const n=norm(title);
+  const ok=(results||[]).filter(r=>(norm(r.title)===n||norm(r.original_title)===n)&&(!year||!yr(r.release_date)||Math.abs(yr(r.release_date)-year)<=1));
+  ok.sort((a,b)=>(b.popularity||0)-(a.popularity||0)); return ok[0]||null;
+}
+const tmk=(t,y)=>norm(t)+'|'+(y||'');
+const TTL=30*864e5;
+async function tmFind(title,year){
+  const k=tmk(title,year), c=S.tm[k]; if(c&&Date.now()-c[2]<TTL) return c;
+  const key=(store.get('ms.tmkey')||'').trim(); if(!key) return null;
+  const q=await tmdb(key,'/search/movie',{query:title,include_adult:'false'});
+  const hit=pick(q.results,title,year);
+  return S.tm[k]=[hit?hit.id:0,hit&&hit.poster_path||'',Date.now()];
+}
+let tmDirty=false; setInterval(()=>{ if(tmDirty){ store.set('ms.tm',JSON.stringify(S.tm)); tmDirty=false } },4000);
+const queue=[]; let running=0;
+function enqueuePoster(art,title,year){
+  queue.push([art,title,year]); pump();
+}
+function pump(){
+  while(running<4&&queue.length){
+    const [art,title,year]=queue.shift(); running++;
+    tmFind(title,year).then(c=>{ tmDirty=true; if(c&&c[1]&&art.isConnected&&!art.querySelector('img')){ const im=el('img',{src:'https://image.tmdb.org/t/p/w185'+c[1],alt:'',loading:'lazy'}); art.append(im) } })
+      .catch(()=>{}).finally(()=>{ running--; pump() });
+  }
+}
+function hue(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h%360 }
+function makeArt(title,year){
+  const h=hue(norm(title)); const a=el('div','art'); a.className='art';
+  a.style.setProperty('--c1','hsl('+h+' 45% 30%)'); a.style.setProperty('--c2','hsl('+h+' 40% 9%)');
+  a.append(el('span',null,year?String(year):''));
+  const c=S.tm[tmk(title,year)];
+  if(c&&c[1]) a.append(el('img',{src:'https://image.tmdb.org/t/p/w185'+c[1],alt:'',loading:'lazy'}));
+  else if(store.get('ms.tmkey')&&!(c&&Date.now()-c[2]<TTL)) enqueuePoster(a,title,year);
+  return a;
+}
+
+/* ---------- render: showtimes ---------- */
+function curList(){ return S.tab==='likes'?S.likes:S.wl }
+function renderShows(){
+  const res=$('results'); res.replaceChildren();
+  const place=curPlace(), L=curList(), tz=(place&&place.tz)||'America/Los_Angeles', F=fm(tz);
+  if(!place){ $('count').textContent=''; $('dayChips').replaceChildren(); $('venueChips').replaceChildren(); return }
+  if(!L.length){ $('count').textContent=''; $('dayChips').replaceChildren(); $('venueChips').replaceChildren(); res.append(el('p','empty',S.tab==='likes'?'Upload your Letterboxd likes in Settings to see this list.':'Add a watchlist in Settings.')); return }
+  const now=Date.now(), today=F.day.format(new Date()), tomorrow=F.day.format(new Date(now+864e5));
+  const upcoming=screeningsOf(place).filter(s=>s.starts.getTime()>=now-30*60000);
+  const films=matchAll(upcoming,L);
+  if(S.tab==='watch'&&S.likes.length){ const li=buildIndex(S.likes); films.forEach(f=>{ const m=matchFilm(f.title,f.year,li); f.liked=!!(m&&m.type==='match') }) }
+  const venueMap=new Map(); films.forEach(f=>f.screenings.forEach(s=>venueMap.set(s.venueId,s.venue)));
+  const dc=$('dayChips'); dc.replaceChildren();
+  [['all','This week'],['today','Today'],['tomorrow','Tomorrow']].forEach(([k,l])=>{ const b=el('button',{class:'chip',type:'button','aria-pressed':String(S.day===k),text:l}); b.onclick=()=>{S.day=k;renderShows()}; dc.append(b) });
+  const vc=$('venueChips'); vc.replaceChildren();
+  const tg=el('button',{class:'chip',type:'button','aria-expanded':String(S.showV),'aria-pressed':String(S.venues.size>0),text:'Theaters'+(S.venues.size?' · '+S.venues.size+' selected':'')+(S.showV?' ▴':' ▾')});
+  tg.onclick=()=>{ S.showV=!S.showV; renderShows() }; vc.append(tg);
+  if(S.showV) [...venueMap].sort((a,b)=>a[1].localeCompare(b[1])).forEach(([id,name])=>{ const b=el('button',{class:'chip',type:'button','aria-pressed':String(S.venues.has(id)),text:name}); b.onclick=()=>{ S.venues.has(id)?S.venues.delete(id):S.venues.add(id); renderShows() }; vc.append(b) });
+  const keep=s=>(S.venues.size===0||S.venues.has(s.venueId))&&(S.day==='all'||(S.day==='today'&&F.day.format(s.starts)===today)||(S.day==='tomorrow'&&F.day.format(s.starts)===tomorrow));
+  const shown=films.map(f=>({...f,screenings:f.screenings.filter(keep).sort((a,b)=>a.starts-b.starts)})).filter(f=>f.screenings.length).sort((a,b)=>a.screenings[0].starts-b.screenings[0].starts);
+  $('count').textContent=shown.length+(shown.length===1?' film':' films')+(S.tab==='likes'?' you liked playing':' on your watchlist playing');
+  if(!shown.length){ res.append(el('p','empty',films.length?'Nothing matches those filters. Try a wider day or clear the theater chips.':'None of these films are showing in this set of listings.')); return }
+  for(const f of shown){
+    const tags=el('div','tags');
+    if(f.liked) tags.append(el('span','tag','liked')); if(S.tab==='likes') tags.append(el('span','tag','rewatch')); if(f.type==='maybe') tags.append(el('span','tag maybe','possible match'));
+    const meta=[f.year,f.runtime?f.runtime+' min':''].filter(Boolean).join(' · ');
+    const info=el('div','info',tags,el('h2','title',f.title)); info.firstChild.hidden=!tags.childNodes.length;
+    if(f.directors&&f.directors.length) info.append(el('p','by','Directed by '+f.directors.join(', ')));
+    if(meta) info.append(el('div','meta',meta));
+    const stubs=el('div','stubs'); const byV=new Map();
+    f.screenings.forEach(s=>{ if(!byV.has(s.venueId)) byV.set(s.venueId,[]); byV.get(s.venueId).push(s) });
+    for(const [,list] of byV){
+      const v=el('div','venue',list[0].venue); if(list[0].hood) v.append(el('small',null,list[0].hood)); stubs.append(v);
+      const byD=new Map(); list.forEach(s=>{ const k=F.day.format(s.starts); if(!byD.has(k)) byD.set(k,[]); byD.get(k).push(s) });
+      for(const [k,ss] of byD){
+        const row=el('div','row',el('span','d',k===today?'Today':k===tomorrow?'Tomorrow':F.label.format(ss[0].starts)));
+        ss.forEach(s=>{ const weak=s.tier==='licensed-feed'?' weak':''; const t=F.time.format(s.starts);
+          const n=s.url?el('a',{class:'t'+weak,href:s.url,target:'_blank',rel:'noopener',text:t}):el('span','t'+weak,t);
+          if(weak) n.title='Chain listing from a third-party feed. Confirm with the theater.'; row.append(n) });
+        stubs.append(row);
+      }
+    }
+    info.append(stubs);
+    res.append(el('article','poster',makeArt(f.title,f.year),info));
+  }
+}
+
+/* ---------- streaming ---------- */
+const wkey=w=>norm(w.name)+'|'+(w.year||'');
+function servicesFrom(us){ const names=[]; ['flatrate','free','ads'].forEach(k=>((us&&us[k])||[]).forEach(p=>names.push(p.provider_name||''))); return SERVICES.filter(s=>names.some(n=>s.re.test(n.trim()))).map(s=>s.id) }
+let scanning=false;
+async function lookup(key,w){
+  const c=await tmFind(w.name,w.year); tmDirty=true;
+  if(!c||!c[0]) return [0,[],Date.now()];
+  const p=await tmdb(key,'/movie/'+c[0]+'/watch/providers');
+  return [c[0],servicesFrom(p.results&&p.results.US),Date.now()];
+}
+async function scanStreaming(){
+  if(scanning) return; const key=(store.get('ms.tmkey')||'').trim();
+  if(!key){ setStatus($('tmStatus'),'Add your TMDB key in Settings first.','err'); return }
+  scanning=true; $('scan').disabled=true; const now=Date.now();
+  const todo=S.wl.filter(w=>{ const c=S.stream[wkey(w)]; return !c||now-c[2]>3*864e5 }); let i=0, done=0, fatal=null;
+  const worker=async()=>{ while(i<todo.length&&!fatal){ const w=todo[i++]; try{ S.stream[wkey(w)]=await lookup(key,w) }catch(e){ if(e.auth){ fatal=e; break } } done++;
+    if(done%20===0){ store.set('ms.stream',JSON.stringify(S.stream)); setStatus($('tmStatus'),'Checking… '+done+' of '+todo.length,''); renderStream() } } };
+  if(todo.length) setStatus($('tmStatus'),'Checking… 0 of '+todo.length,'');
+  await Promise.all([1,2,3,4,5,6].map(worker));
+  store.set('ms.stream',JSON.stringify(S.stream)); store.set('ms.tm',JSON.stringify(S.tm)); scanning=false; $('scan').disabled=false;
+  setStatus($('tmStatus'),fatal?'TMDB rejected the key. Check it in Settings.':'Done.',fatal?'err':'ok'); renderStream();
+}
+function renderStream(){
+  const entries=S.wl.map(w=>({w,c:S.stream[wkey(w)]})).filter(x=>x.c); const hits=entries.filter(x=>x.c[1].length);
+  const sc=$('svcChips'); sc.replaceChildren();
+  [{id:'all',label:'Any service',n:hits.length}].concat(SERVICES.map(s=>({id:s.id,label:s.label,n:hits.filter(x=>x.c[1].includes(s.id)).length}))).forEach(s=>{
+    const b=el('button',{class:'chip',type:'button','aria-pressed':String(S.svc===s.id),text:s.label+' · '+s.n}); b.onclick=()=>{S.svc=s.id;renderStream()}; sc.append(b) });
+  const list=hits.filter(x=>S.svc==='all'||x.c[1].includes(S.svc)).sort((a,b)=>norm(a.w.name).localeCompare(norm(b.w.name)));
+  const res=$('sresults'); res.replaceChildren();
+  if(!entries.length){ $('scount').textContent=''; res.append(el('p','empty',store.get('ms.tmkey')?'Press Scan streaming to check your watchlist.':'Add your TMDB key in Settings, then press Scan streaming.')); return }
+  $('scount').textContent=list.length+(list.length===1?' film':' films')+' streaming now';
+  if(!list.length) res.append(el('p','empty','None of the checked films are on that service right now.'));
+  for(const {w,c} of list){
+    const svcs=el('div','row'); SERVICES.filter(s=>c[1].includes(s.id)).forEach(s=>svcs.append(el('span','svc',s.label)));
+    const info=el('div','info',el('h2','title',w.name),el('div','meta',w.year||''),svcs);
+    res.append(el('article','poster',makeArt(w.name,w.year),info));
+  }
+}
+
+/* ---------- places chips ---------- */
+function renderPlaces(){
+  const box=$('place'); box.replaceChildren(); const places=(S.data&&S.data.places)||[]; if(!places.length) return;
+  const by=id=>places.find(p=>p.id===id); const home=by(S.home)||places[0], away=by(S.away);
+  const hb=el('button',{class:'chip',type:'button','aria-pressed':String(S.mode==='home'),text:'Home · '+home.label}); hb.onclick=()=>setMode('home'); box.append(hb);
+  if(away){ const ab=el('button',{class:'chip',type:'button','aria-pressed':String(S.mode==='away'),text:'Away · '+away.label}); ab.onclick=()=>setMode('away'); box.append(ab) }
+}
+function setMode(m){ S.mode=m; store.set('ms.mode',m); S.venues=new Set(); renderAll(); const p=curPlace(); if(p) setStatus($('status'),p.label+' · '+screeningsOf(p).length+' screenings','ok') }
+function renderAll(){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===S.tab)));
+  $('paneShows').hidden=S.tab==='stream'; $('paneStream').hidden=S.tab!=='stream';
+  renderPlaces(); if(S.tab==='stream') renderStream(); else renderShows();
+}
+
+/* ---------- settings ---------- */
+function showView(v){ $('viewMain').hidden=v!=='main'; $('viewSettings').hidden=v!=='settings'; window.scrollTo(0,0) }
+function setSection(k){ ['lists','places','tmdb'].forEach(n=>{ $('set'+n[0].toUpperCase()+n.slice(1)).hidden=n!==k }); document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.set===k))); if(k==='places') paintPlaces(); if(k==='tmdb') $('tmKey').value=store.get('ms.tmkey')||'' }
+function paintPlaces(){
+  const places=(S.data&&S.data.places)||[]; const hc=$('homeChips'), ac=$('awayChips'); hc.replaceChildren(); ac.replaceChildren();
+  if(!places.length){ $('placeNote').textContent='No showtimes data loaded yet, so there are no places to choose.'; return }
+  $('placeNote').textContent='';
+  const home=S.home&&places.some(p=>p.id===S.home)?S.home:places[0].id;
+  places.forEach(p=>{ const b=el('button',{class:'chip',type:'button','aria-pressed':String(p.id===home),text:p.label}); b.onclick=()=>{ S.home=p.id; store.set('ms.home',p.id); paintPlaces(); renderAll() }; hc.append(b) });
+  const none=el('button',{class:'chip',type:'button','aria-pressed':String(!S.away),text:'None'}); none.onclick=()=>{ S.away=null; store.del('ms.away'); if(S.mode==='away') setMode('home'); paintPlaces(); renderAll() }; ac.append(none);
+  places.forEach(p=>{ const b=el('button',{class:'chip',type:'button','aria-pressed':String(p.id===S.away),text:p.label}); b.onclick=()=>{ S.away=p.id; store.set('ms.away',p.id); paintPlaces(); renderAll() }; ac.append(b) });
+}
+function loadWatch(text){ const l=parseWatchlist(text); if(!l.length){ setStatus($('wlStatus'),'No films found. Use the Name and Year columns from watchlist.csv.','err'); return }
+  S.wl=l; saveList('ms.wl',l); setStatus($('wlStatus'),l.length+' films loaded','ok'); renderAll() }
+function loadLikes(text){ const l=parseWatchlist(text); if(!l.length){ setStatus($('likesStatus'),'No films found. Upload likes/films.csv from your Letterboxd export.','err'); return }
+  S.likes=l; saveList('ms.likes',l); setStatus($('likesStatus'),l.length+' liked films loaded','ok'); renderAll() }
+
+/* ---------- wiring ---------- */
+$('toSettings').onclick=()=>{ setStatus($('wlStatus'),S.wl.length+' films loaded','ok'); setStatus($('likesStatus'),S.likes.length?S.likes.length+' liked films loaded':'No likes loaded yet.',S.likes.length?'ok':''); setSection('lists'); showView('settings') };
+$('toMain').onclick=()=>{ showView('main'); renderAll() };
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; S.venues=new Set(); store.set('ms.tab',S.tab); renderAll() });
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>setSection(b.dataset.set));
+$('wlFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(f) f.text().then(loadWatch) });
+$('likesFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(f) f.text().then(loadLikes) });
+$('wlLoad').onclick=()=>loadWatch($('wlPaste').value);
+$('scan').onclick=()=>scanStreaming();
+$('tmSave').onclick=async()=>{ const key=$('tmKey').value.trim(); if(!key){ setStatus($('tmKeyStatus'),'Paste your key first.','err'); return }
+  setStatus($('tmKeyStatus'),'Testing…',''); try{ await tmdb(key,'/configuration'); store.set('ms.tmkey',key); setStatus($('tmKeyStatus'),'Key works and is saved on this device.','ok'); renderAll() }
+  catch(e){ setStatus($('tmKeyStatus'),e.auth?'TMDB rejected that key.':'Could not reach TMDB. Check your connection.','err') } };
+$('tmClear').onclick=()=>{ S.tm={}; S.stream={}; store.del('ms.tm'); store.del('ms.stream'); setStatus($('tmKeyStatus'),'Cleared.','ok'); renderAll() };
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S.data&&Date.now()-(S.loadedAt||0)>30*60000){ S.loadedAt=Date.now(); loadData() } });
+
+restore(); S.loadedAt=Date.now(); renderAll(); loadData();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
