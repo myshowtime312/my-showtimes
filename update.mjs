@@ -4,6 +4,9 @@ import fs from 'node:fs/promises';
 
 const ENDPOINT = process.env.SCENEF_MCP || 'https://scenef.com/mcp';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const LOG = [];
+for (const k of ['log', 'error']) { const o = console[k].bind(console); console[k] = (...a) => { if (LOG.length < 500) LOG.push((k === 'error' ? '! ' : '') + a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ')); o(...a); }; }
+async function saveStatus() { try { await fs.mkdir('data', { recursive: true }); await fs.writeFile('data/status.json', JSON.stringify({ generated: new Date().toISOString(), log: LOG }, null, 1)); } catch {} }
 let sid = null, rid = 0;
 
 async function rpc(method, params, notify) {
@@ -48,7 +51,7 @@ async function tool(name, args) {
       return v;
     } catch (e) {
       if (a >= 2) throw e;
-      await sleep(1500 * (a + 1));
+      await sleep(/HTTP (429|5\d\d)/.test(String(e.message)) ? 5000 * (a + 1) : 1500 * (a + 1));
       if (/HTTP 40[04]/.test(String(e.message))) await init();
     }
   }
@@ -59,9 +62,11 @@ const dayKey = (d, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).for
 async function resolveZip(zip) {
   const v = await tool('scenef_resolve_board', { place: zip });
   const txt = typeof v === 'string' ? v : JSON.stringify(v);
-  const m = txt.match(/region=([a-z0-9-]+)/i);
-  if (!m) throw new Error('no SceneF board for ' + zip + ': ' + txt.slice(0, 160));
-  return m[1].toLowerCase();
+  console.log('  resolve', zip, '->', txt.slice(0, 200));
+  let r = v && typeof v === 'object' && (v.region || v.board || v.region_id || v.regionId);
+  if (typeof r !== 'string') { const m = txt.match(/region["']?\s*[=:]\s*["']?([a-z0-9-]+)/i); r = m && m[1]; }
+  if (!r) throw new Error('no SceneF board for ' + zip + ': ' + txt.slice(0, 160));
+  return r.toLowerCase();
 }
 
 async function venueIds(board) {
@@ -166,7 +171,8 @@ for (const pl of cfg.places) {
     if (prev) { console.error('  keeping the previous data for', pl.label); places.push(prev); }
   }
 }
-if (!okCount) { console.error('Nothing was updated.'); process.exit(1); }
+if (!okCount) { console.error('Nothing was updated.'); await saveStatus(); process.exit(1); }
 await fs.mkdir('data', { recursive: true });
 await fs.writeFile('data/showtimes.json', JSON.stringify({ generated: new Date().toISOString(), places }));
 console.log('Wrote data/showtimes.json with', places.map(p => `${p.label}: ${p.rows.length}`).join(', '));
+await saveStatus();
